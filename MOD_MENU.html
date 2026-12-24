@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10131d"><title>Stick War: Legacy — MOD MENU</title>
+<style>
+:root{--bg:#10131d;--panel:#1b2130;--panel2:#252d40;--gold:#ffc857;--cyan:#52e0d0;--text:#f4f6fb;--muted:#aab3c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#26334d 0,#10131d 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:18px;display:grid;place-items:center}
+.menu{width:min(100%,390px);background:rgba(27,33,48,.98);border:1px solid #46516a;border-radius:22px;overflow:hidden;box-shadow:0 22px 70px #0009}
+header{padding:18px 20px;background:linear-gradient(120deg,#303d58,#1b2130);border-bottom:1px solid #46516a}
+.kicker{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}h1{font-size:21px;margin:5px 0 2px}.sub{color:var(--muted);font-size:12px}
+.content{padding:16px}.section{font-size:11px;letter-spacing:1.5px;color:var(--gold);font-weight:800;margin:5px 0 10px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:var(--panel2);border:1px solid #39445b;border-radius:13px;margin:8px 0}
+.item b{display:block;font-size:14px}.item small{color:var(--muted);font-size:11px}
+.switch{appearance:none;width:46px;height:26px;background:#596276;border-radius:30px;position:relative;flex:none;transition:.2s;cursor:pointer}.switch:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked{background:#16a895}.switch:checked:before{transform:translateX(20px)}
+.sliderbox{padding:13px;background:var(--panel2);border:1px solid #39445b;border-radius:13px;margin:8px 0}.sliderhead{display:flex;justify-content:space-between;font-weight:700}.value{color:var(--gold)}.range{width:100%;accent-color:var(--gold);margin-top:12px}
+.actions{display:flex;gap:9px;margin-top:14px}.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer;flex:1;background:var(--gold);color:#201a0b}.btn.secondary{background:#343e53;color:var(--text)}
+.status{font-size:11px;color:var(--muted);text-align:center;margin:13px 0 3px}footer{padding:12px 16px;background:#151a26;color:#8994aa;font-size:10px;text-align:center}
+#launcher{position:fixed;z-index:20;left:auto;right:18px;top:auto;bottom:22px;border:1px solid #ffe09a;background:var(--gold);color:#211a0a;border-radius:50px;padding:13px 17px;font-weight:900;box-shadow:0 8px 25px #0008;cursor:grab;touch-action:none;user-select:none}
+.hidden{display:none!important}
+</style></head>
+<body>
+<button id="launcher" class="hidden" aria-label="Open menu">⚔ MOD MENU</button>
+<main class="menu" id="menu">
+<header><div class="kicker">AXIOM • GAME TOOLKIT</div><h1>STICK WAR: LEGACY</h1><div class="sub">MOD MENU INTERFACE • LOCAL DEMO</div></header>
+<div class="content">
+<div class="section">PLAYER OPTIONS</div>
+<div class="item"><div><b>Unlimited Gold</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="gold"></div>
+<div class="item"><div><b>Unlimited Gems</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="gems"></div>
+<div class="item"><div><b>God Mode</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="god"></div>
+<div class="item"><div><b>Unlock All Units</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="units"></div>
+<div class="item"><div><b>Instant Upgrade</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="upgrade"></div>
+<div class="item"><div><b>Freeze Enemy</b><small>Demo switch — no game connection</small></div><input class="switch" type="checkbox" data-key="freeze"></div>
+<div class="section" style="margin-top:18px">COMBAT SETTINGS</div>
+<div class="sliderbox"><div class="sliderhead"><span>Damage Multiplier</span><span class="value" id="damageValue">1.0×</span></div><input class="range" id="damage" type="range" min="1" max="5" step=".5" value="1"></div>
+<div class="sliderbox"><div class="sliderhead"><span>Attack Speed</span><span class="value" id="speedValue">1.0×</span></div><input class="range" id="speed" type="range" min="1" max="3" step=".25" value="1"></div>
+<div class="actions"><button class="btn" id="save">SAVE SETTINGS</button><button class="btn secondary" id="hide">MINIMIZE</button></div>
+<div class="status" id="status">Ready • Save settings locally in this browser</div>
+</div><footer>Standalone interface prototype. Controls do not modify or inject into Stick War: Legacy.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), menu=$("#menu"), launcher=$("#launcher"), status=$("#status");
+const switches=[...document.querySelectorAll(".switch")];
+$("#damage").addEventListener("input",e=>$("#damageValue").textContent=Number(e.target.value).toFixed(1)+"×");
+$("#speed").addEventListener("input",e=>$("#speedValue").textContent=Number(e.target.value).toFixed(2).replace(/0$/,"")+"×");
+function snapshot(){return {toggles:Object.fromEntries(switches.map(x=>[x.dataset.key,x.checked])),damage:$("#damage").value,speed:$("#speed").value,launcher:{left:launcher.style.left,top:launcher.style.top}}}
+$("#save").addEventListener("click",()=>{try{localStorage.setItem("swl-mod-menu-settings",JSON.stringify(snapshot()));status.textContent="Settings saved on this device ✓"}catch(e){status.textContent="Unable to save in this browser."}});
+$("#hide").addEventListener("click",()=>{menu.classList.add("hidden");launcher.classList.remove("hidden")});
+launcher.addEventListener("click",()=>{if(!dragged){launcher.classList.add("hidden");menu.classList.remove("hidden")}});
+let dragging=false,dragged=false,offsetX=0,offsetY=0;
+launcher.addEventListener("pointerdown",e=>{dragging=true;dragged=false;const r=launcher.getBoundingClientRect();offsetX=e.clientX-r.left;offsetY=e.clientY-r.top;launcher.setPointerCapture(e.pointerId);launcher.style.cursor="grabbing"});
+launcher.addEventListener("pointermove",e=>{if(!dragging)return;const x=Math.max(0,Math.min(innerWidth-launcher.offsetWidth,e.clientX-offsetX));const y=Math.max(0,Math.min(innerHeight-launcher.offsetHeight,e.clientY-offsetY));if(Math.abs(e.movementX)+Math.abs(e.movementY)>2)dragged=true;launcher.style.left=x+"px";launcher.style.top=y+"px";launcher.style.right="auto";launcher.style.bottom="auto"});
+function endDrag(){dragging=false;launcher.style.cursor="grab";if(dragged)setTimeout(()=>dragged=false,120)}
+launcher.addEventListener("pointerup",endDrag);launcher.addEventListener("pointercancel",endDrag);
+try{const d=JSON.parse(localStorage.getItem("swl-mod-menu-settings")||"null");if(d){switches.forEach(x=>x.checked=!!d.toggles?.[x.dataset.key]);$("#damage").value=d.damage||1;$("#speed").value=d.speed||1;$("#damage").dispatchEvent(new Event("input"));$("#speed").dispatchEvent(new Event("input"));if(d.launcher?.left)launcher.style.left=d.launcher.left;if(d.launcher?.top)launcher.style.top=d.launcher.top;}}catch(e){}
+</script></body></html>
